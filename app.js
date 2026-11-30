@@ -14,12 +14,28 @@ const User = require("./models/User");
 
 const app = express();
 const PORT = process.env.PORT || 3000;
-const mongoUri = process.env.MONGODB_URI || (process.env.VERCEL ? null : "mongodb://127.0.0.1:27017/roamstay");
-if (process.env.VERCEL && (!mongoUri || !process.env.SESSION_SECRET)) {
-  throw new Error("MONGODB_URI and SESSION_SECRET are required on Vercel");
+const isProduction = process.env.NODE_ENV === "production" || Boolean(process.env.VERCEL);
+const mongoUri = process.env.MONGODB_URI;
+const sessionSecret = process.env.SESSION_SECRET;
+
+if (!mongoUri || !sessionSecret) {
+  throw new Error("MONGODB_URI and SESSION_SECRET must be configured before starting the application.");
 }
-const connection = mongoose.connect(mongoUri, { serverSelectionTimeoutMS: 5000 });
-connection.catch((error) => console.warn("MongoDB unavailable:", error.message));
+if (isProduction && /mongodb:\/\/(?:localhost|127\.0\.0\.1|\[::1\])(?::|\/)/i.test(mongoUri)) {
+  throw new Error("MONGODB_URI must point to a cloud-accessible MongoDB deployment in production.");
+}
+
+// The module is cached while a Vercel function instance is warm. Keeping this
+// promise globally also prevents concurrent invocations from opening duplicate
+// MongoDB connections in the same instance.
+const connection = global.__roamstayMongoConnection || mongoose.connect(mongoUri, {
+  serverSelectionTimeoutMS: 5000
+});
+global.__roamstayMongoConnection = connection;
+connection.catch((error) => {
+  global.__roamstayMongoConnection = null;
+  console.warn("MongoDB unavailable:", error.message);
+});
 
 // Tell Express where EJS templates live and use EJS to render HTML pages.
 app.set("view engine", "ejs");
@@ -30,13 +46,15 @@ app.use(express.json());
 app.use(methodOverride("_method"));
 app.use(express.static(path.join(__dirname, "public")));
 
-if (process.env.VERCEL) app.set("trust proxy", 1);
+if (isProduction) app.set("trust proxy", 1);
 app.use(session({
-  secret: process.env.SESSION_SECRET || "roamstay-development-secret",
+  secret: sessionSecret,
   resave: false,
   saveUninitialized: false,
-  ...(process.env.VERCEL ? { store: MongoStore.create({ clientPromise: connection.then(() => mongoose.connection.getClient()) }) } : {}),
-  cookie: { maxAge: 1000 * 60 * 60 * 24 * 7, secure: !!process.env.VERCEL, httpOnly: true, sameSite: "lax" }
+  // A database-backed store is required in serverless production because the
+  // function filesystem and memory are not shared between invocations.
+  ...(isProduction ? { store: MongoStore.create({ clientPromise: connection.then((db) => db.getClient()) }) } : {}),
+  cookie: { maxAge: 1000 * 60 * 60 * 24 * 7, secure: isProduction, httpOnly: true, sameSite: "lax" }
 }));
 app.use(flash());
 app.use(passport.initialize());
