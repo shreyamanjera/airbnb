@@ -1,0 +1,50 @@
+<%- include("../partials/head") %>
+<%- include("../partials/navbar") %>
+<%- include("../partials/flash") %>
+<main class="detail-section">
+  <div class="container">
+    <a href="/listings" class="back-link">← All stays</a>
+    <div class="detail-heading">
+      <div><p class="eyebrow"><%= listing.location %></p><h1><%= listing.title %></h1></div>
+      <% if (currentUser && listing.owner && listing.owner.equals && listing.owner.equals(currentUser._id)) { %>
+        <div class="d-flex gap-2">
+          <a href="/listings/<%= listing._id %>/edit" class="btn btn-outline-dark">Edit</a>
+          <form action="/listings/<%= listing._id %>?_method=DELETE" method="POST"><button class="btn btn-outline-danger">Delete</button></form>
+        </div>
+      <% } %>
+    </div>
+    <img class="detail-image" src="<%= listing.image %>" alt="<%= listing.title %>" />
+    <div class="row g-5 mt-2">
+      <div class="col-lg-8">
+        <h2>About this stay</h2>
+        <p class="detail-description"><%= listing.description %></p>
+        <h2 class="mt-5">Guest reviews</h2>
+        <% const reviews = listing.reviews || []; %>
+        <% if (!reviews.length) { %><p class="text-muted">No reviews yet. Be the first to share your experience.</p><% } %>
+        <% reviews.forEach((review) => { %>
+          <div class="review-card">
+            <div class="d-flex justify-content-between"><strong><%= review.author ? review.author.name : 'Guest' %></strong><span>★ <%= review.rating %></span></div>
+            <p><%= review.comment %></p>
+          </div>
+        <% }) %>
+        <% if (currentUser) { %>
+          <form action="/listings/<%= listing._id %>/reviews" method="POST" class="review-form">
+            <h3>Leave a review</h3>
+            <label>Rating</label><select name="rating" class="form-select" required><option value="5">5 - Excellent</option><option value="4">4 - Very good</option><option value="3">3 - Good</option><option value="2">2 - Fair</option><option value="1">1 - Poor</option></select>
+            <label class="mt-3">Comment</label><textarea name="comment" class="form-control" rows="4" required></textarea>
+            <button class="btn btn-coral mt-3">Submit review</button>
+          </form>
+        <% } else { %><a href="/login" class="text-link">Log in to leave a review</a><% } %>
+      </div>
+      <aside class="col-lg-4">
+        <div class="booking-card">
+          <p><strong>₹<%= Number(listing.price).toLocaleString('en-IN') %></strong> <span>night</span></p>
+          <div class="booking-fields"><div><label>Check in</label><input type="date" /></div><div><label>Check out</label><input type="date" /></div></div>
+          <button class="btn btn-coral w-100">Reserve</button>
+          <small>You won’t be charged yet</small>
+        </div>
+      </aside>
+    </div>
+  </div>
+</main>
+<%- include("../partials/footer") %>

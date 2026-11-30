@@ -1,0 +1,23 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 900 600" role="img" aria-label="Scenic stay illustration">
+  <defs>
+    <linearGradient id="sky" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#dcecf0"/>
+      <stop offset="1" stop-color="#f8e9dc"/>
+    </linearGradient>
+    <linearGradient id="hill" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#92b9aa"/>
+      <stop offset="1" stop-color="#517e70"/>
+    </linearGradient>
+  </defs>
+  <rect width="900" height="600" fill="url(#sky)"/>
+  <circle cx="710" cy="130" r="52" fill="#f2c98b"/>
+  <path d="M0 390 210 205l165 175 150-145 375 200v165H0Z" fill="#a9c5bc"/>
+  <path d="m0 445 250-180 170 190 190-160 290 150v155H0Z" fill="url(#hill)"/>
+  <path d="M0 490c160-55 250 35 405-7s275-17 495 20v97H0Z" fill="#d2dfd4"/>
+  <path d="m272 390 178-126 178 126v142H272Z" fill="#fffaf2"/>
+  <path d="m244 395 206-154 206 154H244Z" fill="#c77c61"/>
+  <path d="M393 532V423h74v109" fill="#7c5141"/>
+  <rect x="310" y="415" width="56" height="60" rx="3" fill="#9cc5c6"/>
+  <rect x="524" y="415" width="56" height="60" rx="3" fill="#9cc5c6"/>
+  <path d="M0 550c180-25 300-5 450 8s290-35 450-11v53H0Z" fill="#759b8b" opacity=".8"/>
+</svg>

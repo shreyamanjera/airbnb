@@ -1,0 +1,69 @@
+<%- include("../partials/head") %>
+<%- include("../partials/navbar") %>
+<%- include("../partials/flash") %>
+<main class="catalog-section">
+  <div class="container">
+    <div class="catalog-heading">
+      <div>
+        <p class="eyebrow">FIND YOUR PLACE</p>
+        <h1>Explore stays</h1>
+      </div>
+      <a href="<%= currentUser ? '/listings/new' : '/login' %>" class="btn btn-coral">+ Add a listing</a>
+    </div>
+    <form action="/listings" method="GET" class="browse-controls">
+      <label class="search-bar">
+        <span aria-hidden="true">⌕</span>
+        <input type="search" name="search" value="<%= search || '' %>" placeholder="Search by destination or listing name" />
+      </label>
+      <label class="filter-field">
+        <span>Stay type</span>
+        <select name="category" class="form-select">
+          <option value="">All stays</option>
+          <% ["Beach", "Cabin", "City", "Countryside", "Heritage", "Other"].forEach((option) => { %>
+            <option value="<%= option %>" <%= category === option ? "selected" : "" %>><%= option %></option>
+          <% }) %>
+        </select>
+      </label>
+      <label class="filter-field">
+        <span>Sort by</span>
+        <select name="sort" class="form-select">
+          <option value="featured" <%= sort === "featured" ? "selected" : "" %>>Featured</option>
+          <option value="price-low" <%= sort === "price-low" ? "selected" : "" %>>Price: low to high</option>
+          <option value="price-high" <%= sort === "price-high" ? "selected" : "" %>>Price: high to low</option>
+          <option value="rating" <%= sort === "rating" ? "selected" : "" %>>Top rated</option>
+        </select>
+      </label>
+      <button type="submit" class="btn btn-coral">Apply</button>
+    </form>
+    <div class="results-heading">
+      <p class="mb-0"><strong><%= listings.length %></strong> stays to inspire your next trip</p>
+      <% if (search || category) { %><a href="/listings" class="text-link">Clear filters</a><% } %>
+    </div>
+    <% if (listings.length) { %>
+    <div class="row g-4">
+      <% listings.forEach((listing) => { %>
+        <div class="col-sm-6 col-lg-3">
+          <article class="listing-card h-100">
+            <a href="/listings/<%= listing.id || listing._id %>" aria-label="View <%= listing.title %>">
+              <img src="<%= listing.image %>" class="listing-image" alt="<%= listing.title %>" loading="lazy" />
+            </a>
+            <div class="pt-3">
+              <div class="d-flex justify-content-between gap-2"><h3><%= listing.title %></h3><span class="rating">★ <%= listing.rating || '4.8' %></span></div>
+              <p class="location"><%= listing.location %></p>
+              <p class="price"><strong>₹<%= Number(listing.price).toLocaleString('en-IN') %></strong> night</p>
+              <span class="stay-category"><%= listing.category || "Stay" %></span>
+            </div>
+          </article>
+        </div>
+      <% }) %>
+    </div>
+    <% } else { %>
+      <div class="empty-results">
+        <h2>No stays found</h2>
+        <p>Try a different destination or clear your filters to see all available stays.</p>
+        <a href="/listings" class="btn btn-coral">Show all stays</a>
+      </div>
+    <% } %>
+  </div>
+</main>
+<%- include("../partials/footer") %>
