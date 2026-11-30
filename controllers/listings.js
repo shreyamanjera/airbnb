@@ -162,7 +162,7 @@ module.exports.newForm = (req, res) => res.render("listings/new", { pageTitle: "
 module.exports.create = async (req, res, next) => {
   try {
     if (!dbReady()) { req.flash("error", "MongoDB is unavailable. Connect MONGODB_URI to create listings."); return res.redirect("/listings"); }
-    const image = req.file ? (req.file.path || `/uploads/${req.file.filename}`) : req.body.image;
+    const image = req.file ? req.file.path : req.body.image;
     await Listing.create({ ...req.body, image, owner: req.user._id });
     req.flash("success", "Your listing has been created.");
     res.redirect("/listings");
@@ -198,7 +198,7 @@ module.exports.editForm = async (req, res, next) => {
 module.exports.update = async (req, res, next) => {
   try {
     const listing = await Listing.findById(req.params.id);
-    if (req.file) req.body.image = req.file.path || `/uploads/${req.file.filename}`;
+    if (req.file) req.body.image = req.file.path;
     Object.assign(listing, req.body);
     await listing.save();
     req.flash("success", "Listing updated.");

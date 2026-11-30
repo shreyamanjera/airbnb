@@ -38,6 +38,10 @@ roamstay/
 
 ## Run locally
 
+Copy `.env.example` to `.env` and supply Cloudinary credentials to upload images. MongoDB must be running for accounts and persistent listings.
+
+For Vercel, configure `MONGODB_URI` with a cloud-accessible MongoDB connection string, `SESSION_SECRET` with a long random secret, and `CLOUDINARY_CLOUD_NAME`, `CLOUDINARY_KEY`, and `CLOUDINARY_SECRET` with your Cloudinary credentials. Allow connections from Vercel in your database network settings. Redeploy after setting variables. Existing images stored only in a local `public/uploads` folder must be uploaded to persistent storage separately.
+
 1. Install [Node.js](https://nodejs.org/) (the LTS version is recommended).
 2. Open Terminal and move into this project folder:
 

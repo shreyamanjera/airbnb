@@ -7,12 +7,19 @@ const passport = require("passport");
 const LocalStrategy = require("passport-local");
 const methodOverride = require("method-override");
 const mongoose = require("mongoose");
+const { MongoStore } = require("connect-mongo");
 const listingRoutes = require("./routes/listings");
 const authRoutes = require("./routes/auth");
 const User = require("./models/User");
 
 const app = express();
 const PORT = process.env.PORT || 3000;
+const mongoUri = process.env.MONGODB_URI || (process.env.VERCEL ? null : "mongodb://127.0.0.1:27017/roamstay");
+if (process.env.VERCEL && (!mongoUri || !process.env.SESSION_SECRET)) {
+  throw new Error("MONGODB_URI and SESSION_SECRET are required on Vercel");
+}
+const connection = mongoose.connect(mongoUri, { serverSelectionTimeoutMS: 5000 });
+connection.catch((error) => console.warn("MongoDB unavailable:", error.message));
 
 // Tell Express where EJS templates live and use EJS to render HTML pages.
 app.set("view engine", "ejs");
@@ -23,11 +30,13 @@ app.use(express.json());
 app.use(methodOverride("_method"));
 app.use(express.static(path.join(__dirname, "public")));
 
+if (process.env.VERCEL) app.set("trust proxy", 1);
 app.use(session({
   secret: process.env.SESSION_SECRET || "roamstay-development-secret",
   resave: false,
   saveUninitialized: false,
-  cookie: { maxAge: 1000 * 60 * 60 * 24 * 7 }
+  ...(process.env.VERCEL ? { store: MongoStore.create({ clientPromise: connection.then(() => mongoose.connection.getClient()) }) } : {}),
+  cookie: { maxAge: 1000 * 60 * 60 * 24 * 7, secure: !!process.env.VERCEL, httpOnly: true, sameSite: "lax" }
 }));
 app.use(flash());
 app.use(passport.initialize());
@@ -64,8 +73,5 @@ app.use((req, res) => {
   });
 });
 
-mongoose.connect(process.env.MONGODB_URI || "mongodb://127.0.0.1:27017/roamstay")
-  .then(() => console.log("Connected to MongoDB"))
-  .catch((error) => console.warn("MongoDB unavailable; using demo in-memory data:", error.message));
-
-app.listen(PORT, () => console.log(`RoamStay is running at http://localhost:${PORT}`));
+if (require.main === module) app.listen(PORT, () => console.log(`RoamStay is running at http://localhost:${PORT}`));
+module.exports = app;
